@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.50.1-noble
+    container_name: browser-sandbox
+    restart: unless-stopped
+    ports:
+      - "9323:9323"      # Playwright Inspector UI
+      - "5900:5900"      # VNC Server
+    environment:
+      - DISPLAY=:99
+    volumes:
+      - ./scripts:/home/pwuser/scripts
+      - ./downloads:/home/pwuser/downloads
+      - ./screenshots:/home/pwuser/screenshots
+    working_dir: /home/pwuser
+    # 启动 Xvfb 和保持容器运行
+    command: >
+      bash -c "
+        Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 &
+        sleep 2
+        echo '✅ Xvfb started on :99'
+        tail -f /dev/null
+      "
+    stdin_open: true
+    tty: true
